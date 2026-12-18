@@ -82,7 +82,7 @@ S.append(sec(3, "The pieces, one by one", """
 <tr><td><b>09:23 health check</b></td><td>Tests every piece, emails you only on a problem.</td><td>Scheduled task, <code>prompts/HEALTH_CHECK.md</code> plus <code>scripts/health_check.py</code></td><td>Edit in the repo</td></tr>
 <tr><td><b>Editable page</b></td><td>A web page with the same rows. Every edit saves instantly. "Pull from sheet" adds new rows.</td><td>Claude artifact (private), source <code>app/index.html</code></td><td>You</td></tr>
 <tr><td><b>Excel copy</b></td><td>Offline workbook with formulas, dropdowns and colours.</td><td><code>scripts/build_xlsx.py</code> builds it</td><td>You (your copy)</td></tr>
-<tr><td><b>GitHub repo</b></td><td>All the code, runbooks, tests and docs. Contains no real financial data.</td><td>GitHub (private), your Mac</td><td>You</td></tr></table>
+<tr><td><b>GitHub repo</b></td><td>All the code, runbooks, tests and docs. Contains no real financial data.</td><td>GitHub, public repository <code>apple-card-engine</code> (code only), and your Mac</td><td>You</td></tr></table>
 <div class="callout warn"><b>Two ways to edit.</b> The sheet and the editable page each keep their own copy of your notes. The page can read the sheet, but cannot write to it. Pick one as your main place to type, and treat the other as a viewer. Section 11 explains why this matters.</div>""", "pieces"))
 
 S.append(sec(4, "A day in the life", """
@@ -127,6 +127,8 @@ S.append(sec(6, "Testing, logging, error handling and alerts", """
 <tr><td>Artifacts</td><td>The editable page and HTML report still open</td><td>Warning</td></tr></table>
 <h3>What an alert looks like</h3>
 <figure><img alt="Sample health alert" src="data:image/png;base64,"""+b64("img/sample-alert.png")+"""" style="max-width:600px"><figcaption>Every finding says what was checked, what was found, and what to do</figcaption></figure>
+<h3>The email standard</h3>
+<p>Every diagnostic or error email follows one design, enforced by <code>docs/STANDARDS.md</code> and by tests. It must survive dark mode: solid background colours (no gradients), a severity badge made from a coloured table cell, one style block with a dark colour scheme, and a light-and-dark render check before it ships. It always says what was checked, what was found and what to do, and keeps raw error text in a separate box.</p>
 <h3>Three layers of notification</h3>
 <ol><li><b>Failure inside a task.</b> If the 07:43 or 08:17 task hits an error, it emails you within minutes with the step and the exact error text.</li>
 <li><b>Daily audit.</b> The 09:23 health check catches problems a task cannot see in itself: a task that never started, a stale sheet, drift between sources.</li>
@@ -134,7 +136,7 @@ S.append(sec(6, "Testing, logging, error handling and alerts", """
 <h3>Logging</h3>
 <p>Every script writes to <code>logs/run.log</code> (readable lines, rotated automatically) and <code>logs/events.jsonl</code> (one JSON line per event, easy to search). An uncaught error is logged with its full traceback, and you see a single clear line instead of a wall of code. The logs stay on your machine and are not committed. For the scheduled cloud runs, each run's output is kept in that task's run history.</p>
 <h3>Run it yourself</h3>
-<pre>cd ~/Github/finance-dashboard/apple-card
+<pre>cd ~/Github/apple-card-engine/apple-card
 scripts/gate.sh                                # the full gate: tests, coverage, privacy, end to end
 python3 -m unittest discover -s test -v        # unit and component tests only
 python3 scripts/health_check.py                # offline checks on your data
@@ -160,7 +162,10 @@ S.append(sec(7, "The code and the repo", """
 <tr><td><code>test/</code></td><td>Unit, component, contract and compatibility tests, run by the pre-commit hook and on every push by GitHub.</td></tr>
 <tr><td><code>data/</code>, <code>out/</code>, <code>logs/</code>, <code>health/</code></td><td>Your real data and outputs. Ignored by git, on your Mac only.</td></tr></table>
 <h3>How a change reaches production</h3>
-<p>You edit a script or runbook and commit; the pre-commit hook runs the fast gate. After you push, GitHub runs the full gate on Python 3.10 and 3.12, and only when it is green does it move the <code>stable</code> tag. The scheduled tasks clone and check out <code>stable</code>, so a broken push is never picked up.</p>""", "code"))
+<p>You edit a script or runbook and commit; the pre-commit hook runs the fast gate. After you push, GitHub runs the full gate on Python 3.10 and 3.12, and only when it is green does it move the <code>stable</code> tag. The scheduled tasks clone the <code>stable</code> tag, so a broken push is never picked up.</p>
+<h3>Why the repository is public and holds no private settings</h3>
+<p>The scheduled tasks that can read your Claude Sheet run in a session that cannot attach a private repository. So the code lives in a public, code-only repository, and each task begins by cloning it, then writes your private settings (recipient, sheet ids, account id) into <code>config/review.json</code> from the task's own prompt. The committed file holds placeholders such as <code>you@example.com</code>. The health check refuses to run on placeholders, so a task that forgot this step fails loudly instead of emailing the wrong place. CI sets a flag that allows the placeholders, and checks that no real data is tracked.</p>
+<div class="callout"><b>An analogy.</b> The repository is a printed recipe book anyone may read. Your actual guest list and addresses are on a sticky note the cook carries, and the cook will not start without it.</div>""", "code"))
 
 S.append(sec(8, "Everyday how-to", """
 <table><tr><th>I want to…</th><th>Do this</th></tr>
@@ -210,7 +215,7 @@ S.append(sec(11, "Review: the 14 recommendations and where each stands", """
 <h3>Known limits today</h3>
 <ul><li>Monarch lags: its balance does not include a payment until it syncs, which the tie-out accounts for by listing it as "Not yet".</li>
 <li>The live path (Monarch, Hotmail, the sheet connector) cannot run in CI; the daily health check covers it.</li>
-<li>Early commits in the private repository contain your account endings and an opening balance. Rewriting history is possible if you want it.</li>
+<li>Early commits in the old private <code>finance-dashboard</code> repository contain your account endings and an opening balance. The public engine repository started with a clean history and has none. Rewriting the private history is possible if you want it.</li>
 <li>The sheet's Alerts tab is a snapshot; the daily email is the source of truth for alerts.</li>
 <li>Dropdowns and formatting in the sheet are prepared down to row 60.</li></ul>""", "recs"))
 
