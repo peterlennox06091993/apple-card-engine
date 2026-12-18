@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Turn on once per clone:  git config core.hooksPath .githooks
+# Blocks a commit when the gate fails or real data is staged.
+root=$(git rev-parse --show-toplevel)
+changed=$(git diff --cached --name-only)
+if echo "$changed" | grep -q '^apple-card/'; then
+  "$root/apple-card/scripts/gate.sh" --fast || { echo "pre-commit: the Apple Card gate failed, commit blocked"; exit 1; }
+else
+  python3 "$root/apple-card/scripts/privacy_scan.py" --staged || exit 1
+fi
+exit 0

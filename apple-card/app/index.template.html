@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apple Card December review</title>
+<meta name="claude:search" content="Editable Apple Card charges and payments review for December 2026 with paid status, bank and account, totals and alerts. Saves every edit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: sticky navy header with sync status, tab bar, then one focused panel at a time (summary tiles first, detail tables after). */
+:root{
+  --bg:#eef2f7; --card:#ffffff; --ink:#1b2735; --muted:#5d6b7c; --line:#d9e0e9; --navy:#1f3a5f; --navy-ink:#ffffff; --focus:#2f6fd0;
+  --green:#c8e6c9; --green-ink:#1b5e20; --blue:#bbdefb; --blue-ink:#0d47a1; --purple:#e1bee7; --purple-ink:#4a148c;
+  --yellow:#fff59d; --yellow-ink:#6d5a00; --gray:#e3e6ea; --gray-ink:#444c56; --orange:#ffe0b2; --orange-ink:#8a3d00; --red:#ffcdd2; --red-ink:#8e1b1b;
+  --crit:#c62828; --warn:#e65100; --info:#1565c0; --crit-bg:#fdecea; --warn-bg:#fff3e0; --info-bg:#e3f2fd;
+  --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1721; --card:#17212e; --ink:#e6edf5; --muted:#9aa9ba; --line:#2a3748; --navy:#274a77; --focus:#6aa6ff;
+  --green:#1f4d2b; --green-ink:#b9efc0; --blue:#173f6b; --blue-ink:#b5d6fb; --purple:#43255a; --purple-ink:#e8c7f5;
+  --yellow:#5a4e10; --yellow-ink:#fff1a0; --gray:#2c3642; --gray-ink:#c4ccd6; --orange:#5e3a12; --orange-ink:#ffd9a8; --red:#5c2227; --red-ink:#ffc9cd;
+  --crit-bg:#3a1a1d; --warn-bg:#3a2a14; --info-bg:#14304f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1721; --card:#17212e; --ink:#e6edf5; --muted:#9aa9ba; --line:#2a3748; --navy:#274a77; --focus:#6aa6ff;
+  --green:#1f4d2b; --green-ink:#b9efc0; --blue:#173f6b; --blue-ink:#b5d6fb; --purple:#43255a; --purple-ink:#e8c7f5;
+  --yellow:#5a4e10; --yellow-ink:#fff1a0; --gray:#2c3642; --gray-ink:#c4ccd6; --orange:#5e3a12; --orange-ink:#ffd9a8; --red:#5c2227; --red-ink:#ffc9cd;
+  --crit-bg:#3a1a1d; --warn-bg:#3a2a14; --info-bg:#14304f; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+header{background:var(--navy);color:var(--navy-ink);padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px;font-weight:600;text-wrap:balance}
+header .sub{font-size:12px;opacity:.8;margin-top:2px}
+.hbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:12px;font-weight:500}
+.chip i{width:8px;height:8px;border-radius:50%;background:#7bd88f;display:inline-block}
+.chip.saving i{background:#ffd54f}.chip.off i{background:#ff8a80}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:500}
+header .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav{display:flex;gap:4px;padding:10px 20px 0;overflow-x:auto;background:var(--bg);position:sticky;top:62px;z-index:4}
+nav button{border:0;background:transparent;padding:9px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);background:var(--card);border-bottom-color:var(--navy)}
+nav .count{margin-left:6px;font-size:11px;background:var(--gray);color:var(--gray-ink);border-radius:10px;padding:1px 7px}
+main{padding:0 20px 40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:0 10px 10px 10px;padding:18px;display:none}
+.panel.on{display:block}
+.banner{margin:12px 20px 0;padding:10px 14px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-weight:500;display:none}
+.banner.on{display:block}
+.srcnote{margin:10px 20px 0;padding:8px 12px;border-radius:8px;background:var(--card,#f4f6fa);border:1px solid var(--line,#dde3ec);color:var(--muted);font-size:12.5px}
+.srcnote.drift{background:var(--warn-bg);color:var(--warn);border-color:transparent;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.tile .l{font-size:12px;color:var(--muted)}.tile .v{font-family:var(--mono);font-size:20px;font-weight:500;margin-top:4px;font-variant-numeric:tabular-nums}
+.tile input{width:120px;text-align:center;font-family:var(--mono);font-size:20px;font-weight:500;border:1px solid var(--line);border-radius:6px;background:var(--bg);margin-top:2px}
+h2{font-size:15px;margin:22px 0 8px;color:var(--navy)}
+:root[data-theme="dark"] h2{color:#9cc3f5}
+h2:first-child{margin-top:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{background:var(--navy);color:#fff;font-weight:600;padding:8px 10px;text-align:center;white-space:nowrap;position:sticky;top:0}
+td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+td.l,th.l{text-align:left}td.l{min-width:150px}
+tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+tr.pend td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+td input[type=text],td input[type=number],td input[type=date]{width:100%;min-width:70px;border:1px solid transparent;border-radius:6px;background:transparent;padding:4px 6px;text-align:center}
+td input.note{text-align:left;min-width:200px}
+td input:hover{border-color:var(--line)}td input:focus{border-color:var(--focus);background:var(--card)}
+select.pill{appearance:none;-webkit-appearance:none;border:1px solid transparent;border-radius:999px;padding:3px 12px;text-align:center;text-align-last:center;cursor:pointer;background:transparent;min-width:88px}
+select.pill:hover{border-color:var(--line)}
+select.pill option{background:var(--card);color:var(--ink)}
+.c-paid,.c-sofi,.c-ok,.c-confirmed,.c-yes{background:var(--green)!important;color:var(--green-ink)}
+.c-unpaid,.c-notyet{background:var(--orange)!important;color:var(--orange-ink)}
+.c-capitalone{background:var(--blue)!important;color:var(--blue-ink)}
+/*ACCT_CSS*/
+.c-applecash,.c-question{background:var(--yellow)!important;color:var(--yellow-ink)}
+.c-na,.c-pending{background:var(--gray)!important;color:var(--gray-ink)}
+.c-dispute,.c-problem{background:var(--red)!important;color:var(--red-ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input[type=search]{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);min-width:200px}
+.seg button{border:1px solid var(--line);background:var(--card);padding:5px 12px;cursor:pointer}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar{height:10px;border-radius:5px;background:var(--line);min-width:90px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--navy);border-radius:5px}
+.bar.g span{background:#2e7d32}
+.addrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:14px}
+.addrow label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.addrow input,.addrow select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--bg)}
+.lvl{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:12px;color:#fff}
+.lvl.Critical{background:var(--crit)}.lvl.Warning{background:var(--warn)}.lvl.Info{background:var(--info)}
+tr.Critical td{background:var(--crit-bg)}tr.Warning td{background:var(--warn-bg)}tr.Info td{background:var(--info-bg)}
+.math td{padding:6px 10px}.math td:last-child{font-family:var(--mono)}
+.hint{color:var(--muted);font-size:12px;margin:8px 0 0}
+.del{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:2px 8px;border-radius:6px}
+.del:hover{color:var(--crit);background:var(--crit-bg)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+@media (max-width:600px){header{padding:10px 14px}nav{padding:8px 14px 0;top:96px}main{padding:0 14px 30px}.banner{margin:10px 14px 0}}
+@media (prefers-reduced-motion:no-preference){.bar span{transition:width .3s}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Apple Card review · December 2026</h1><div class="sub" id="asof">Loading your saved data…</div></div>
+  <div class="hbar">
+    <span class="chip saving" id="chip"><i></i><span id="chipt">Loading</span></span>
+    <button class="btn" id="pull" type="button" disabled>Pull from sheet</button>
+  </div>
+</header>
+<div class="banner" id="banner" role="status"></div>
+<div class="srcnote" id="srcnote">The review sheet is the source of truth. What you change here is saved on this page only; make the same change in the sheet to keep it. Pull from sheet shows how many rows differ.</div>
+<nav role="tablist" id="tabs">
+  <button role="tab" aria-selected="true" data-t="summary">Summary</button>
+  <button role="tab" aria-selected="false" data-t="charges">Charges<span class="count" id="nc">0</span></button>
+  <button role="tab" aria-selected="false" data-t="payments">Payments<span class="count" id="np">0</span></button>
+  <button role="tab" aria-selected="false" data-t="alerts">Alerts<span class="count" id="na">0</span></button>
+</nav>
+<main>
+<section class="panel on" id="p-summary"></section>
+<section class="panel" id="p-charges"></section>
+<section class="panel" id="p-payments"></section>
+<section class="panel" id="p-alerts"></section>
+</main>
+<script>
+"use strict";
+const SHEET={node:"/*SHEET_NODE*/",doc:"/*SHEET_DOC*/"};
+const DAYS=[];{const wd=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];for(let d=1;d<=31;d++){DAYS.push("Dec "+d+" · "+wd[new Date(2026,11,d).getDay()]);}}
+const ACCT_LIST=/*ACCT_LIST*/[];
+const BANKS=["SoFi","Capital One","Apple Cash"],ACCTS=/*ACCTS*/["n/a"],CALLS=["OK","Question","Dispute"],PCALLS=["Confirmed","Question","Problem"];
+const $=s=>document.querySelector(s);
+const money=n=>(n<0?"-":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=n=>Math.round(n*100)/100;
+const cls=v=>v?("c-"+String(v).toLowerCase().replace(/[^a-z0-9]+/g,"")):"";
+const S={charges:new Map(),payments:new Map(),meta:{owedNow:0,asOf:""}};
+const raw={charges:"",payments:"",meta:""};
+let db=null,mcp=null,loaded={charges:false,payments:false,meta:false},filter="all",query="",deferred=false,tab="summary";
+
+/* ---------- saving ---------- */
+const chains=new Map();let pending=0;
+function chip(state,text){const c=$("#chip");c.className="chip "+state;$("#chipt").textContent=text}
+function banner(t){const b=$("#banner");b.textContent=t||"";b.classList.toggle("on",!!t)}
+function save(path,patch,create){
+  if(!db){chip("off","Not saving");banner("Storage is not available in this view, so edits stay on this page only until you reload. Open the page from your claude.ai artifacts list.");return}
+  pending++;chip("saving","Saving…");
+  const prev=chains.get(path)||Promise.resolve();
+  const next=prev.catch(()=>{}).then(()=>create?db.doc(path).set(patch):db.doc(path).update(patch)).then(()=>{pending--;if(!pending)chip("","Saved")},e=>{pending--;chip("off","Not saved");banner("A change could not be saved ("+(e&&e.code||"error")+"). Check your connection and try the edit again.")});
+  chains.set(path,next);
+}
+const debounced=new Map();
+function saveSoon(path,patch){
+  const d=debounced.get(path)||{patch:{}};Object.assign(d.patch,patch);clearTimeout(d.t);
+  d.t=setTimeout(()=>{debounced.delete(path);save(path,d.patch)},500);debounced.set(path,d);chip("saving","Saving…");
+}
+function edit(col,id,patch,opts){
+  const m=S[col],doc=m.get(id);if(!doc)return;Object.assign(doc,patch);
+  raw[col]=""; // local state changed; next snapshot re-renders
+  opts&&opts.now?save(col+"/"+id,patch):saveSoon(col+"/"+id,patch);
+  renderLive();
+}
+
+/* ---------- derived numbers ---------- */
+const chargesArr=()=>[...S.charges.entries()].map(([id,d])=>({id,...d})).sort((a,b)=>(a.date+(a.created||0)).localeCompare(b.date+(b.created||0)));
+const paymentsArr=()=>[...S.payments.entries()].map(([id,d])=>({id,...d})).sort((a,b)=>(a.date+(a.created||0)).localeCompare(b.date+(b.created||0)));
+function calc(){
+  const C=chargesArr(),P=paymentsArr();
+  const sum=(a,f)=>r2(a.reduce((s,x)=>s+(f(x)?x.amount:0),0));
+  const charges=sum(C,()=>1),payments=sum(P,()=>1),unpaid=sum(C,x=>x.paid==="Unpaid"),pendingAmt=sum(C,x=>x.status==="Pending");
+  const notYet=sum(P,x=>x.inMonarch==="Not yet"),owed=+S.meta.owedNow||0;
+  const cats=[...new Set(C.map(x=>x.category))].map(k=>({k,amt:sum(C,x=>x.category===k),n:C.filter(x=>x.category===k).length})).sort((a,b)=>b.amt-a.amt);
+  const acc=ACCT_LIST.map(a=>[a.label,x=>x.bank===a.bank&&(a.ending===null||x.account===a.ending),a.ending===null?a.bank:a.ending])
+    .map(([n,f,c])=>({n,c,amt:sum(P,f),cnt:P.filter(f).length}));
+  const unassigned=r2(payments-acc.reduce((s,a)=>s+a.amt,0));
+  const flagged=C.filter(x=>x.call==="Dispute"||x.call==="Question").length+P.filter(x=>x.call==="Question"||x.call==="Problem").length;
+  const flaggedAmt=r2(C.filter(x=>x.call==="Dispute"||x.call==="Question").reduce((s,x)=>s+x.amount,0)+P.filter(x=>x.call==="Question"||x.call==="Problem").reduce((s,x)=>s+x.amount,0));
+  const rv=(a,keys)=>keys.map(k=>a.filter(x=>x.call===k).length);
+  return{C,P,charges,payments,unpaid,pendingAmt,notYet,owed,cats,acc,unassigned,flagged,flaggedAmt,
+    unpaidN:C.filter(x=>x.paid==="Unpaid").length,pendingN:C.filter(x=>x.status==="Pending").length,notYetN:P.filter(x=>x.inMonarch==="Not yet").length,
+    cRev:rv(C,CALLS),pRev:rv(P,PCALLS),implied:r2(owed-charges+payments-notYet)};
+}
+function dayLabel(a){if(!a.length)return"";const m=a.map(x=>x.date).sort().pop();return "Dec "+(+m.slice(8))}
+function mdy(s){return s?(+s.slice(5,7))+"/"+(+s.slice(8,10))+"/"+s.slice(0,4):""}
+
+/* ---------- element helpers ---------- */
+function el(tag,props,...kids){const e=document.createElement(tag);if(props)for(const[k,v]of Object.entries(props)){if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(v!==undefined&&v!==null)e.setAttribute(k,v)}for(const kid of kids.flat())if(kid!=null)e.append(kid.nodeType?kid:document.createTextNode(kid));return e}
+function pill(opts,val,onchange,label){
+  const s=el("select",{class:"pill "+cls(val),"aria-label":label});s.append(el("option",{value:"",text:"—"}));
+  const list=opts.includes(val)||!val?opts:[...opts,val];
+  for(const o of list){const op=el("option",{value:o,text:o});if(o===val)op.selected=true;s.append(op)}
+  s.addEventListener("change",()=>{s.className="pill "+cls(s.value);onchange(s.value||null)});return s;
+}
+function txt(val,onchange,o={}){
+  const i=el("input",{type:o.type||"text",class:o.cls||"","aria-label":o.label||"",step:o.type==="number"?"0.01":null});i.value=val==null?"":val;
+  i.addEventListener("input",()=>onchange(i.value));return i;
+}
+function th(t,left){return el("th",{class:left?"l":"",text:t})}
+function td(kid,left,extra){return el("td",{class:(left?"l ":"")+(extra||"")},kid)}
+
+/* ---------- panels ---------- */
+function renderSummary(c){
+  const p=$("#p-summary");p.replaceChildren();
+  const tile=(l,v,x)=>el("div",{class:"tile"},el("div",{class:"l",text:l}),x||el("div",{class:"v",text:v}));
+  const owed=el("input",{type:"number",step:"0.01","aria-label":"Owed now, Monarch balance"});owed.value=c.owed;
+  owed.addEventListener("input",()=>{S.meta.owedNow=+owed.value||0;raw.meta="";saveSoon("meta/state",{owedNow:S.meta.owedNow});renderLive(true)});
+  p.append(el("div",{class:"tiles"},tile("Charges",money(c.charges)),tile("Payments made",money(c.payments)),tile("Net added to balance",money(r2(c.charges-c.payments))),tile("Owed now (Monarch)",null,owed),tile("Unpaid charges",money(c.unpaid))));
+  const catT=el("table",null,el("thead",null,el("tr",null,th("Category",1),th("Charges"),th("Count"),th("Share"),th("Bar"))));
+  const tb=el("tbody");
+  for(const k of c.cats){tb.append(el("tr",null,td(k.k,1),td(money(k.amt)),td(k.n),td((c.charges?k.amt/c.charges*100:0).toFixed(1)+"%"),td(el("div",{class:"bar"},el("span",{style:"width:"+(c.charges?k.amt/c.charges*100:0)+"%"})))))}
+  tb.append(el("tr",{class:"tot"},td("Total",1),td(money(c.charges)),td(c.C.length),td("100%"),td("")));catT.append(tb);
+  p.append(el("h2",{text:"Where the charges went"}),el("div",{class:"scroll"},catT));
+  const accT=el("table",null,el("thead",null,el("tr",null,th("Paid from",1),th("Amount"),th("Count"),th("Share"),th("Bar"))));const ab=el("tbody");
+  for(const a of c.acc){ab.append(el("tr",null,td(el("span",{class:"pill "+cls(a.c),style:"padding:3px 12px;border-radius:999px;display:inline-block"},a.n),1),td(money(a.amt)),td(a.cnt),td((c.payments?a.amt/c.payments*100:0).toFixed(1)+"%"),td(el("div",{class:"bar g"},el("span",{style:"width:"+(c.payments?a.amt/c.payments*100:0)+"%"})))))}
+  ab.append(el("tr",{class:"tot"},td("Total",1),td(money(c.payments)),td(c.P.length),td("100%"),td("")));accT.append(ab);
+  p.append(el("h2",{text:"Where the payments came from"}),el("div",{class:"scroll"},accT));
+  if(c.unassigned)p.append(el("p",{class:"hint",text:"Payments with no bank or account chosen yet: "+money(c.unassigned)+". Pick them on the Payments tab."}));
+  const rev=el("table",null,el("thead",null,el("tr",null,th("List",1),th("OK / Confirmed"),th("Question"),th("Dispute / Problem"),th("Not reviewed"))));
+  rev.append(el("tbody",null,
+    el("tr",null,td("Charges",1),td(c.cRev[0]),td(c.cRev[1]),td(c.cRev[2]),td(c.C.length-c.cRev.reduce((a,b)=>a+b,0))),
+    el("tr",null,td("Payments",1),td(c.pRev[0]),td(c.pRev[1]),td(c.pRev[2]),td(c.P.length-c.pRev.reduce((a,b)=>a+b,0)))));
+  p.append(el("h2",{text:"Your review so far"}),el("div",{class:"scroll"},rev));
+  const m=el("table",{class:"math"});
+  const row=(a,b,bold)=>el("tr",{class:bold?"tot":""},td(a,1),td(b));
+  m.append(el("tbody",null,row("Owed now (Monarch balance)",money(c.owed)),row("Charges, Dec 1–"+dayLabel(c.C).replace("Dec ",""),money(c.charges)),row("Payments, Dec 1–"+dayLabel(c.P).replace("Dec ",""),money(c.payments)),row("Less: payments Monarch has not posted yet",money(c.notYet)),row("Implied owed on Dec 1",money(c.implied),1)));
+  p.append(el("h2",{text:"Check the math"}),el("div",{class:"scroll"},m),el("p",{class:"hint",text:"The implied Dec 1 balance should stay the same as you add charges and payments. If it moves, a charge or payment is missing or mistyped."}));
+}
+function renderCharges(c){
+  const p=$("#p-charges");p.replaceChildren();
+  const cats=c.cats.map(x=>x.k);
+  const seg=el("div",{class:"seg"});
+  for(const[k,l]of[["all","All"],["unpaid","Unpaid"],["paid","Paid"],["pending","Pending"],["flag","Flagged"]]){const b=el("button",{type:"button","aria-pressed":String(filter===k),text:l});b.addEventListener("click",()=>{filter=k;renderTables()});seg.append(b)}
+  const q=el("input",{type:"search",placeholder:"Search merchant or note","aria-label":"Search charges"});q.value=query;
+  q.addEventListener("input",()=>{query=q.value;renderTables(true)});
+  p.append(el("div",{class:"tools"},seg,q));
+  const f=c.C.filter(x=>(filter==="all"||(filter==="unpaid"&&x.paid==="Unpaid")||(filter==="paid"&&x.paid==="Paid")||(filter==="pending"&&x.status==="Pending")||(filter==="flag"&&(x.call==="Question"||x.call==="Dispute")))&&(!query||(x.merchant+" "+(x.note||"")).toLowerCase().includes(query.toLowerCase())));
+  const t=el("table",null,el("thead",null,el("tr",null,["Date","Merchant","Category","Amount","Status","Paid?","Date paid","Paid from","Account","My call"].map((h,i)=>th(h,i===1)),th("My notes",1),th(""))));
+  const tb=el("tbody");
+  for(const x of f){
+    const id=x.id;
+    tb.append(el("tr",{class:x.status==="Pending"?"pend":""},
+      td(mdy(x.date)),td(x.merchant,1),
+      td(pill(cats,x.category,v=>edit("charges",id,{category:v||x.category}),"Category")),
+      td(money(x.amount)),
+      td(el("span",{class:"pill "+cls(x.status),style:"padding:3px 12px;border-radius:999px;display:inline-block"},x.status)),
+      td(pill(["Paid","Unpaid"],x.paid,v=>edit("charges",id,{paid:v||"Unpaid"},{now:1}),"Paid or unpaid")),
+      td(pill(DAYS,x.datePaid,v=>edit("charges",id,{datePaid:v},{now:1}),"Date paid")),
+      td(pill(BANKS,x.bank,v=>edit("charges",id,{bank:v},{now:1}),"Paid from bank")),
+      td(pill(ACCTS,x.account,v=>edit("charges",id,{account:v},{now:1}),"Account ending")),
+      td(pill(CALLS,x.call,v=>edit("charges",id,{call:v},{now:1}),"My call")),
+      td(txt(x.note,v=>edit("charges",id,{note:v||null}),{cls:"note",label:"Notes"}),1),
+      td(delBtn("charges",id))));
+  }
+  if(!f.length)tb.append(el("tr",null,el("td",{colspan:12,class:"empty",text:c.C.length?"No charges match this filter.":"No charges saved yet. Use Pull from sheet or add one below."})));
+  t.append(tb);p.append(el("div",{class:"scroll"},t));
+  const d=el("input",{type:"date",id:"a-date"}),m=el("input",{type:"text",id:"a-mer",placeholder:"Merchant"}),ct=el("select",{id:"a-cat"},cats.map(k=>el("option",{value:k,text:k}))),am=el("input",{type:"number",step:"0.01",id:"a-amt"}),st=el("select",{id:"a-st"},["Posted","Pending"].map(k=>el("option",{value:k,text:k})));
+  const add=el("button",{type:"button",class:"btn pri",text:"Add charge"});
+  add.addEventListener("click",()=>{if(!d.value||!m.value.trim()||!(+am.value>0))return banner("To add a charge, fill in the date, merchant and an amount above zero.");banner("");newDoc("charges",{date:d.value,merchant:m.value.trim(),category:ct.value,amount:r2(+am.value),status:st.value,paid:"Unpaid",datePaid:null,bank:null,account:null,call:null,note:null})});
+  p.append(el("div",{class:"addrow"},lab("Date",d),lab("Merchant",m),lab("Category",ct),lab("Amount",am),lab("Status",st),add),el("p",{class:"hint",text:"Edits save as you make them. Rows with an orange edge are pending and can change when they post."}));
+}
+function lab(t,c){return el("label",null,t,c)}
+function delBtn(col,id){
+  const b=el("button",{type:"button",class:"del","aria-label":"Remove row",title:"Remove row",text:"✕"});let armed=false;
+  b.addEventListener("click",()=>{if(!armed){armed=true;b.textContent="Remove?";b.style.color="var(--crit)";setTimeout(()=>{armed=false;b.textContent="✕";b.style.color=""},3000);return}
+    S[col].delete(id);raw[col]="";if(db){pending++;chip("saving","Saving…");db.doc(col+"/"+id).delete().then(()=>{pending--;if(!pending)chip("","Saved")},()=>{pending--;chip("off","Not saved")})}renderAll()});
+  return b;
+}
+function newDoc(col,data){
+  const id=db?db.collection(col).doc().id:"l"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  data.created=Date.now();data.k=data.k||null;S[col].set(id,data);raw[col]="";save(col+"/"+id,data,true);renderAll();
+}
+function accTable(c){
+  const accT=el("table",null,el("thead",null,el("tr",null,th("Account",1),th("Total paid"),th("Count"),th("Share"),th("Share bar"))));const ab=el("tbody");
+  for(const a of c.acc){ab.append(el("tr",null,td(el("span",{class:"pill "+cls(a.c),style:"padding:3px 12px;border-radius:999px;display:inline-block"},a.n),1),td(money(a.amt)),td(a.cnt),td((c.payments?a.amt/c.payments*100:0).toFixed(1)+"%"),td(el("div",{class:"bar g"},el("span",{style:"width:"+(c.payments?a.amt/c.payments*100:0)+"%"})))))}
+  ab.append(el("tr",{class:"tot"},td("Total",1),td(money(c.payments)),td(c.P.length),td("100%"),td("")));accT.append(ab);return accT;
+}
+function renderPayments(c){
+  const p=$("#p-payments");p.replaceChildren();
+  p.append(el("h2",{text:"Payments by account"}),el("div",{class:"scroll",id:"accwrap"},accTable(c)),el("h2",{text:"All payments"}));
+  const t=el("table",null,el("thead",null,el("tr",null,th("Date"),th("Amount"),th("Bank"),th("Account"),th("Likely settles",1),th("In Monarch?"),th("My call"),th("My notes",1),th(""))));
+  const tb=el("tbody");
+  for(const x of c.P){const id=x.id;
+    tb.append(el("tr",null,td(mdy(x.date)),td(money(x.amount)),
+      td(pill(BANKS,x.bank,v=>edit("payments",id,{bank:v},{now:1}),"Bank")),
+      td(pill(ACCTS,x.account,v=>edit("payments",id,{account:v},{now:1}),"Account ending")),
+      td(txt(x.settles,v=>edit("payments",id,{settles:v||null}),{cls:"note",label:"Likely settles"}),1),
+      td(pill(["Yes","Not yet"],x.inMonarch,v=>edit("payments",id,{inMonarch:v||"Not yet"},{now:1}),"In Monarch")),
+      td(pill(PCALLS,x.call,v=>edit("payments",id,{call:v},{now:1}),"My call")),
+      td(txt(x.note,v=>edit("payments",id,{note:v||null}),{cls:"note",label:"Notes"}),1),td(delBtn("payments",id))));}
+  if(!c.P.length)tb.append(el("tr",null,el("td",{colspan:9,class:"empty",text:"No payments saved yet."})));
+  t.append(tb);p.append(el("div",{class:"scroll"},t));
+  const d=el("input",{type:"date",id:"b-date"}),am=el("input",{type:"number",step:"0.01",id:"b-amt"}),bk=el("select",{id:"b-bank"},BANKS.map(k=>el("option",{value:k,text:k}))),ac=el("select",{id:"b-acct"},ACCTS.map(k=>el("option",{value:k,text:k})));
+  const add=el("button",{type:"button",class:"btn pri",text:"Add payment"});
+  add.addEventListener("click",()=>{if(!d.value||!(+am.value>0))return banner("To add a payment, fill in the date and an amount above zero.");banner("");newDoc("payments",{date:d.value,amount:r2(+am.value),bank:bk.value,account:ac.value,settles:null,inMonarch:"Not yet",call:null,note:null})});
+  p.append(el("div",{class:"addrow"},lab("Date",d),lab("Amount",am),lab("Bank",bk),lab("Account",ac),add),el("p",{class:"hint",text:"Set In Monarch? to Yes once the payment shows up in Monarch."}));
+}
+function alertsList(c){
+  return[
+    ["Critical","Charges with no payment marked",c.unpaidN+" of "+c.C.length+" December charges are marked Unpaid.",c.unpaid,"Set Paid? and Date paid on Charges as you confirm each one.",c.unpaidN],
+    ["Warning","Pending charges",c.pendingN+(c.pendingN===1?" charge is pending and can change when it posts.":" charges are pending and can change when they post."),c.pendingAmt,"Review them once they post.",c.pendingN],
+    ["Warning","Rows you flagged",c.flagged+" rows are marked Question, Dispute or Problem.",c.flaggedAmt,"Follow up on each flagged row.",c.flagged],
+    ["Info","Payments waiting to sync to Monarch",c.notYetN+" recorded payments have not reached Monarch yet. Its balance drops by this amount once they sync.",c.notYet,"No action needed. Set In Monarch? to Yes once they appear.",c.notYetN]];
+}
+function renderAlerts(c){
+  const p=$("#p-alerts");p.replaceChildren();const a=alertsList(c);
+  const n=l=>a.filter(x=>x[0]===l&&x[5]>0).length;
+  p.append(el("h2",{text:"Alerts · "+n("Critical")+" critical, "+n("Warning")+" warning, "+n("Info")+" info"}));
+  const t=el("table",null,el("thead",null,el("tr",null,th("Level"),th("Item",1),th("What it means",1),th("Amount"),th("What to do",1))));const tb=el("tbody");
+  for(const x of a)tb.append(el("tr",{class:x[0]},td(el("span",{class:"lvl "+x[0],text:x[0]})),td(x[1],1),td(x[2],1),td(money(x[3])),td(x[4],1)));
+  t.append(tb);p.append(el("div",{class:"scroll"},t));
+  return a.filter(x=>x[5]>0).length;
+}
+function renderAll(){
+  const c=calc();renderSummary(c);renderCharges(c);renderPayments(c);const n=renderAlerts(c);
+  $("#nc").textContent=c.C.length;$("#np").textContent=c.P.length;$("#na").textContent=n;
+  $("#asof").textContent=S.meta.asOf?("Data as of "+S.meta.asOf+" · every edit saves automatically"):"Every edit saves automatically";
+}
+function renderTables(keep){ // re-render charges/payments, keeping the search box focus
+  const c=calc();renderCharges(c);renderPayments(c);
+  if(keep){const q=document.querySelector('#p-charges input[type=search]');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+}
+function renderLive(summaryOnly){ // after a local edit: refresh derived panels, leave the edited table alone
+  const c=calc();if(tab!=="summary"||summaryOnly)renderSummary(c);else renderSummary(c);
+  const n=renderAlerts(c);$("#na").textContent=n;$("#nc").textContent=c.C.length;$("#np").textContent=c.P.length;
+  const w=$("#accwrap");if(w)w.replaceChildren(accTable(c));
+}
+function typing(){const a=document.activeElement;return a&&a.tagName==="INPUT"&&a.closest("table,.tools,.addrow")}
+function scheduleRender(){if(typing()){deferred=true;return}renderAll()}
+document.addEventListener("focusout",()=>{if(deferred){setTimeout(()=>{if(!typing()){deferred=false;renderAll()}},50)}});
+
+/* ---------- tabs ---------- */
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;
+  document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
+  document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("on",x.id==="p-"+tab));
+  if(tab==="payments"||tab==="charges")renderTables()});
+
+/* ---------- data from the store ---------- */
+function onCol(col){return snap=>{
+  const sig=JSON.stringify(snap.docs.map(d=>[d.id,d.data()]));
+  const same=sig===raw[col]&&loaded[col];
+  if(snap.metadata.fromCache&&!snap.docs.length&&!loaded[col]){/* wait for the store's answer */return}
+  loaded[col]=true;raw[col]=sig;if(same)return;
+  S[col]=new Map(snap.docs.map(d=>[d.id,{...d.data()}]));
+  if(!pending)scheduleRender();else{/* own writes in flight: local state wins until they land */}
+  maybeReady();
+}}
+function maybeReady(){if(loaded.charges&&loaded.payments&&loaded.meta){clearTimeout(slow);if(!pending)chip("","Saved");$("#pull").disabled=!mcp;if(!S.charges.size&&!S.payments.size)banner("Nothing is saved yet. Use Pull from sheet to bring in your December data.")}}
+let slow;
+async function init(){
+  slow=setTimeout(()=>{if(!(loaded.charges&&loaded.payments)){chip("off","Can’t reach storage");banner("Your saved data is taking longer than usual to load. Keep this page open; it will fill in when storage answers.")}},10000);
+  db=await claude.use("db");
+  if(!db){clearTimeout(slow);chip("off","Not saving");banner("Storage is not available in this view, so nothing here can be saved. Open this page from your claude.ai artifacts list while signed in.");renderAll();return}
+  const err=e=>{chip("off","Storage error");banner("Storage stopped responding ("+(e&&e.code||"error")+"). Reload the page to reconnect.")};
+  db.collection("charges").onSnapshot(onCol("charges"),err);
+  db.collection("payments").onSnapshot(onCol("payments"),err);
+  db.doc("meta/state").onSnapshot(s=>{loaded.meta=true;const d=s.exists?s.data():{};const sig=JSON.stringify(d);if(sig!==raw.meta){raw.meta=sig;S.meta={owedNow:0,asOf:"",...d};if(!pending)scheduleRender()}maybeReady()},err);
+  claude.use("mcp").then(m=>{mcp=m;$("#pull").disabled=!(m&&loaded.meta);if(m)setTimeout(()=>pull(true),1500)});
+}
+
+/* ---------- pull from the Claude sheet ---------- */
+const cellText=v=>v==null?null:typeof v==="object"?(v.date||(v.number!=null?String(v.number):v.text||null)):String(v);
+const cellNum=v=>v==null?null:typeof v==="object"?(v.number!=null?v.number:null):(+String(v).replace(/[$,]/g,"")||null);
+const clean=v=>{const t=cellText(v);return t==null?null:String(t).replace(/^'/,"").trim()||null};
+async function readRange(sheet,range){
+  const r=await mcp.callTool("Claude Docs","read",{ref:{object:"node",id:SHEET.node},container:{kind:"project",id:SHEET.doc},engine:"workbook",payload:{kind:"readCells",sheet,range}});
+  let p=r&&r.payload!==undefined?r.payload:r;if(typeof p==="string")p=JSON.parse(p);
+  const v=p&&p.value?p.value:p;if(!v||!v.rows)throw{code:"bad_shape"};
+  return Object.keys(v.rows).map(Number).sort((a,b)=>a-b).map(k=>v.rows[k]);
+}
+function withOcc(list,keyf){const seen={};return list.map(x=>{const b=keyf(x);seen[b]=(seen[b]||0)+1;return{...x,k:b+"#"+seen[b]}})}
+const ck=x=>x.date+"|"+x.merchant.toLowerCase()+"|"+x.amount.toFixed(2),pk=x=>x.date+"|"+x.amount.toFixed(2);
+let pulling=false;
+async function pull(auto){
+  if(!mcp||!db||pulling)return;pulling=true;const btn=$("#pull");btn.disabled=true;btn.textContent="Pulling…";
+  try{
+    const [cr,pr,sr]=await Promise.all([readRange("Charges","A2:K200"),readRange("Payments","A11:H200"),readRange("Summary","E6:E6")]);
+    const sc=cr.filter(r=>r&&r[0]&&r[1]&&cellNum(r[3])!=null).map(r=>({date:cellText(r[0]),merchant:clean(r[1]),category:clean(r[2])||"Miscellaneous",amount:r2(cellNum(r[3])),status:clean(r[4])||"Posted",paid:clean(r[5])||"Unpaid",datePaid:clean(r[6]),bank:clean(r[7]),account:clean(r[8]),call:clean(r[9]),note:clean(r[10])}));
+    const sp=pr.filter(r=>r&&r[0]&&cellNum(r[1])!=null).map(r=>({date:cellText(r[0]),amount:r2(cellNum(r[1])),bank:clean(r[2]),account:clean(r[3]),settles:clean(r[4]),inMonarch:clean(r[5])||"Not yet",call:clean(r[6]),note:clean(r[7])}));
+    const owed=sr[0]?cellNum(sr[0][0]):null;
+    let add=0,upd=0,drift=0;
+    // charges
+    const have=new Map();withOcc(chargesArr(),ck).forEach(x=>have.set(x.k,x));
+    for(const x of withOcc(sc,ck)){
+      const cur=have.get(x.k);
+      if(!cur){const{k,...d}=x;newDoc("charges",{...d,k});add++;continue}
+      const patch={};
+      for(const f of["status","paid","bank","account","amount"])if(cur[f]&&x[f]&&String(cur[f])!==String(x[f]))drift++;
+      if(cur.status==="Pending"&&x.status==="Posted")patch.status="Posted";
+      if(cur.paid==="Unpaid"&&x.paid==="Paid")patch.paid="Paid";
+      for(const f of["datePaid","bank","account","call","note"])if(!cur[f]&&x[f])patch[f]=x[f];
+      if(Object.keys(patch).length){edit("charges",cur.id,patch,{now:1});upd++}
+    }
+    const haveP=new Map();withOcc(paymentsArr(),pk).forEach(x=>haveP.set(x.k,x));
+    for(const x of withOcc(sp,pk)){
+      const cur=haveP.get(x.k);
+      if(!cur){const{k,...d}=x;newDoc("payments",{...d,k});add++;continue}
+      const patch={};
+      for(const f of["inMonarch","bank","account","amount"])if(cur[f]&&x[f]&&String(cur[f])!==String(x[f]))drift++;
+      if(cur.inMonarch==="Not yet"&&x.inMonarch==="Yes")patch.inMonarch="Yes";
+      for(const f of["bank","account","settles","call","note"])if(!cur[f]&&x[f])patch[f]=x[f];
+      if(Object.keys(patch).length){edit("payments",cur.id,patch,{now:1});upd++}
+    }
+    const now=new Date().toLocaleString("en-US",{timeZone:"America/Jamaica",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    const meta={asOf:now};if(owed!=null)meta.owedNow=owed;
+    Object.assign(S.meta,meta);save("meta/state",{...S.meta},true);
+    banner("");renderAll();
+    {const n=$("#srcnote");n.classList.toggle("drift",drift>0);n.textContent=drift>0?drift+" value"+(drift===1?"":"s")+" on this page differ from the sheet. The sheet is the source of truth: update the sheet, or change them here to match it.":"This page matches the sheet as of "+now+". The sheet is the source of truth; changes made here are saved on this page only."}
+    $("#asof").textContent="Pulled from the sheet "+now+": "+add+" new, "+upd+" updated. Every edit saves automatically.";
+  }catch(e){
+    const c=e&&e.code;
+    banner(c==="approval_required"||c==="authz_denied"?"Pulling from the sheet needs your approval. Open this page in claude.ai and allow the Claude Docs connector.":c==="server_not_connected"?"The Claude Docs connector is not connected for this viewer, so the sheet cannot be pulled. Your saved data still works.":auto?"":"Could not read the sheet ("+(c||"error")+"). Your saved data is unchanged.");
+  }finally{pulling=false;btn.textContent="Pull from sheet";btn.disabled=false}
+}
+$("#pull").addEventListener("click",()=>pull(false));
+renderAll();init();
+</script>
+</body>
+</html>

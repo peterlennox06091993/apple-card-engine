@@ -1,0 +1,59 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * *"      # nightly: catches a dependency or runner change even when nobody pushed
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  APPLE_CARD_PLACEHOLDER_OK: "1"     # the committed config is placeholders on purpose
+jobs:
+  apple-card:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]     # 3.10 is what the Mac runs; 3.12 is what the cloud tasks run
+    defaults:
+      run:
+        working-directory: apple-card
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: sudo apt-get update && sudo apt-get install -y libreoffice-calc
+      - run: pip install -r requirements-dev.txt
+      - name: Gate (compile, unit tests, coverage floor, privacy scan, end-to-end rehearsal)
+        run: scripts/gate.sh
+      - name: Health check on the fictional sample
+        run: python scripts/health_check.py --data data/sample/apple-card.sample.json --skip-tests --out /tmp/health
+        env:
+          APPLE_CARD_NOW: "2026-12-10T09:30:00"
+      - name: Real data must never be tracked
+        run: |
+          if git ls-files | grep -E '^(apple-card/data/apple-card\.json|apple-card/out/)|\.xlsx$'; then
+            echo "Apple Card data or output is tracked in git"; exit 1
+          fi
+  promote-stable:
+    # The scheduled tasks only run the commit tagged `stable`, so a bad push never reaches them.
+    needs: [apple-card]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Move the stable tag to this commit
+        run: |
+          git config user.name "Peter Lennox"
+          git config user.email "147953865+peterlennox06091993@users.noreply.github.com"
+          git tag -f stable "$GITHUB_SHA"
+          git push -f origin refs/tags/stable
+          echo "stable -> $GITHUB_SHA"

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "apple-card": {
+      "command": "python3",
+      "args": ["/Users/YOU/Github/finance-dashboard/apple-card/mcp_server/server.py"],
+      "env": { "APPLE_CARD_DATA": "/Users/YOU/Github/finance-dashboard/apple-card/data/apple-card.json" }
+    }
+  }
+}

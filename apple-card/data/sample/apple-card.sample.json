@@ -1,0 +1,185 @@
+{
+ "as_of": "2026-12-10 09:00",
+ "owed_now": 1846.2,
+ "expected_opening": 1500.0,
+ "new_activity": [],
+ "email_checked": true,
+ "email_payments": [
+  {
+   "date": "2026-12-06",
+   "amount": 77.19
+  },
+  {
+   "date": "2026-12-09",
+   "amount": 31.05
+  },
+  {
+   "date": "2026-12-10",
+   "amount": 22.3
+  }
+ ],
+ "charges": [
+  {
+   "date": "2026-12-01",
+   "merchant": "Corner Market",
+   "category": "Groceries",
+   "amount": 64.2,
+   "status": "Posted",
+   "paid": true,
+   "date_paid": "2026-12-06",
+   "bank": "SoFi",
+   "account": "1111",
+   "call": "OK",
+   "note": null
+  },
+  {
+   "date": "2026-12-02",
+   "merchant": "Sample Streaming",
+   "category": "Subscriptions",
+   "amount": 12.99,
+   "status": "Posted",
+   "paid": true,
+   "date_paid": "2026-12-06",
+   "bank": "SoFi",
+   "account": "1111",
+   "call": "OK",
+   "note": null
+  },
+  {
+   "date": "2026-12-03",
+   "merchant": "Blue Door Cafe",
+   "category": "Coffee Shops",
+   "amount": 8.75,
+   "status": "Posted",
+   "paid": true,
+   "date_paid": "2026-12-09",
+   "bank": "Capital One",
+   "account": "2222",
+   "call": null,
+   "note": null
+  },
+  {
+   "date": "2026-12-04",
+   "merchant": "North Gas",
+   "category": "Gas",
+   "amount": 48.1,
+   "status": "Posted",
+   "paid": false,
+   "date_paid": null,
+   "bank": null,
+   "account": null,
+   "call": null,
+   "note": null
+  },
+  {
+   "date": "2026-12-05",
+   "merchant": "Harbor Pizza",
+   "category": "Restaurants & Bars",
+   "amount": 31.45,
+   "status": "Posted",
+   "paid": false,
+   "date_paid": null,
+   "bank": null,
+   "account": null,
+   "call": null,
+   "note": null
+  },
+  {
+   "date": "2026-12-06",
+   "merchant": "Pine Pharmacy",
+   "category": "Medical",
+   "amount": 22.3,
+   "status": "Posted",
+   "paid": true,
+   "date_paid": "2026-12-09",
+   "bank": "Capital One",
+   "account": "2222",
+   "call": "OK",
+   "note": null
+  },
+  {
+   "date": "2026-12-07",
+   "merchant": "Corner Market",
+   "category": "Groceries",
+   "amount": 58.8,
+   "status": "Posted",
+   "paid": false,
+   "date_paid": null,
+   "bank": null,
+   "account": null,
+   "call": null,
+   "note": null
+  },
+  {
+   "date": "2026-12-08",
+   "merchant": "Gadget Hub",
+   "category": "Electronics",
+   "amount": 129.0,
+   "status": "Posted",
+   "paid": false,
+   "date_paid": null,
+   "bank": null,
+   "account": null,
+   "call": "Question",
+   "note": "Check the return window"
+  },
+  {
+   "date": "2026-12-09",
+   "merchant": "Harbor Pizza",
+   "category": "Restaurants & Bars",
+   "amount": 27.6,
+   "status": "Posted",
+   "paid": false,
+   "date_paid": null,
+   "bank": null,
+   "account": null,
+   "call": null,
+   "note": null
+  },
+  {
+   "date": "2026-12-10",
+   "merchant": "North Gas",
+   "category": "Gas",
+   "amount": 51.25,
+   "status": "Pending",
+   "paid": false,
+   "date_paid": null,
+   "bank": null,
+   "account": null,
+   "call": null,
+   "note": null
+  }
+ ],
+ "payments": [
+  {
+   "date": "2026-12-06",
+   "amount": 77.19,
+   "bank": "SoFi",
+   "account": "1111",
+   "settles": "No exact-amount charge",
+   "in_monarch": "Yes",
+   "call": null,
+   "note": null
+  },
+  {
+   "date": "2026-12-09",
+   "amount": 31.05,
+   "bank": "Capital One",
+   "account": "2222",
+   "settles": "No exact-amount charge",
+   "in_monarch": "Yes",
+   "call": "Confirmed",
+   "note": null
+  },
+  {
+   "date": "2026-12-10",
+   "amount": 22.3,
+   "bank": "Capital One",
+   "account": "2222",
+   "settles": "Pine Pharmacy \u00b7 12/06",
+   "in_monarch": "Not yet",
+   "call": null,
+   "note": null
+  }
+ ]
+}

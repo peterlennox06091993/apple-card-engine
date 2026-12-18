@@ -1,0 +1,15 @@
+# Real financial data and per-run outputs never belong in git
+apple-card/data/*
+!apple-card/data/sample/
+apple-card/out/
+apple-card/logs/
+apple-card/health/
+apple-card/work/
+apple-card/config/accounts.json
+apple-card/data/live.json
+*.xlsx
+Apple-Card-Review-*.html
+__pycache__/
+*.pyc
+.coverage
+.DS_Store

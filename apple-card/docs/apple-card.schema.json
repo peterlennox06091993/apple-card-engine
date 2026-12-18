@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Apple Card review data file",
+  "type": "object",
+  "required": ["as_of", "owed_now", "charges", "payments"],
+  "properties": {
+    "as_of": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}$"},
+    "owed_now": {"type": "number", "minimum": 0},
+    "expected_opening": {"type": "number"},
+    "editable_url": {"type": "string"},
+    "email_checked": {"type": "boolean"},
+    "email_payments": {"type": "array", "items": {"$ref": "#/definitions/emailPayment"}},
+    "new_activity": {"type": "array", "items": {"$ref": "#/definitions/newActivity"}},
+    "charges": {"type": "array", "items": {"$ref": "#/definitions/charge"}},
+    "payments": {"type": "array", "items": {"$ref": "#/definitions/payment"}}
+  },
+  "definitions": {
+    "isoDate": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "money": {"type": "number", "exclusiveMinimum": 0},
+    "text": {"type": ["string", "null"]},
+    "emailPayment": {"type": "object", "required": ["date", "amount"], "properties": {"date": {"$ref": "#/definitions/isoDate"}, "amount": {"$ref": "#/definitions/money"}}},
+    "newActivity": {"type": "object", "required": ["date", "merchant", "amount"], "properties": {"date": {"$ref": "#/definitions/isoDate"}, "merchant": {"type": "string"}, "amount": {"type": "number"}}},
+    "charge": {
+      "type": "object",
+      "required": ["date", "merchant", "category", "amount", "status", "paid"],
+      "properties": {
+        "date": {"$ref": "#/definitions/isoDate"},
+        "merchant": {"type": "string", "minLength": 1},
+        "category": {"type": "string"},
+        "amount": {"$ref": "#/definitions/money"},
+        "status": {"enum": ["Posted", "Pending"]},
+        "paid": {"type": "boolean"},
+        "date_paid": {"anyOf": [{"$ref": "#/definitions/isoDate"}, {"type": "null"}]},
+        "bank": {"$ref": "#/definitions/text"},
+        "account": {"$ref": "#/definitions/text"},
+        "call": {"anyOf": [{"enum": ["OK", "Question", "Dispute"]}, {"type": "null"}]},
+        "note": {"$ref": "#/definitions/text"}
+      }
+    },
+    "payment": {
+      "type": "object",
+      "required": ["date", "amount", "bank", "account", "settles", "in_monarch"],
+      "properties": {
+        "date": {"$ref": "#/definitions/isoDate"},
+        "amount": {"$ref": "#/definitions/money"},
+        "bank": {"type": "string", "minLength": 1},
+        "account": {"type": "string", "minLength": 1},
+        "settles": {"type": "string"},
+        "in_monarch": {"enum": ["Yes", "Not yet"]},
+        "call": {"anyOf": [{"enum": ["Confirmed", "Question", "Problem"]}, {"type": "null"}]},
+        "note": {"$ref": "#/definitions/text"}
+      }
+    }
+  }
+}

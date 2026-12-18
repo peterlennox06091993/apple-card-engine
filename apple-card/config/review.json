@@ -1,0 +1,53 @@
+{
+  "emailTo": "you@example.com",
+  "timezone": "America/Jamaica",
+  "periodEnd": "2026-12-31",
+  "monarchAccountId": "MONARCH_ACCOUNT_ID",
+  "appleEmailSender": "no_reply@post.applecard.apple",
+  "sheet": {
+    "docId": "SHEET_DOC_ID",
+    "nodeId": "SHEET_NODE_ID",
+    "url": "https://claude.ai/artifact/SHEET_URL"
+  },
+  "editablePage": {
+    "slug": "PAGE_SLUG",
+    "url": "https://claude.ai/artifact/PAGE_URL"
+  },
+  "htmlReport": {
+    "slug": "PAGE_SLUG",
+    "url": "https://claude.ai/artifact/PAGE_URL"
+  },
+  "scheduledTasks": {
+    "sheetUpdate": {
+      "id": "trig_PLACEHOLDER",
+      "at": "07:43 America/Jamaica",
+      "prompt": "prompts/DAILY_UPDATE.md"
+    },
+    "dailyEmail": {
+      "id": "trig_PLACEHOLDER",
+      "at": "08:17 America/Jamaica",
+      "prompt": "prompts/DAILY_EMAIL.md"
+    },
+    "healthCheck": {
+      "id": "trig_PLACEHOLDER",
+      "at": "09:23 America/Jamaica",
+      "prompt": "prompts/HEALTH_CHECK.md"
+    }
+  },
+  "periodStart": "2026-12-01",
+  "periodLabel": "December 2026",
+  "alerts": {
+    "largeChargeThreshold": 250,
+    "stalePendingDays": 5,
+    "unpaidAgeDays": 14,
+    "duplicateWindowDays": 3,
+    "paymentDueDay": null,
+    "dueWarnDays": 5
+  },
+  "heartbeat": {
+    "dayOfWeek": "Sunday",
+    "note": "Sent by the health-check task once a week even when all is well"
+  },
+  "expectedOpeningNote": "Read from the sheet (Summary C44, the Opening balance cell). Not stored in git.",
+  "_note": "PLACEHOLDER VALUES. The scheduled tasks overwrite this file at run time with the private config embedded in their prompt. Never commit real values here."
+}
