@@ -73,6 +73,7 @@ def reconcile(inp):
         if cents(c["amount"]) != cents(abs(m["amount"])): return None
         gap = abs((c["date"] - D(m["date"])).days)
         sim = similar(c["merchant"], m["merchant"])
+        if sim < 0.5 and norm(m["merchant"]).startswith("apple card"): sim = 0.5     # Monarch labels some charges just "Apple Card ...": same cents and day is enough
         return None if gap > DAY_TOL or sim < 0.5 else sim * 10 - gap
     pairs, _, unm_m = pair_up(ch, mon_ch, cscore) if mon_ch else ({}, [], [])
     matched_m = set(pairs.values())

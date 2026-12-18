@@ -30,6 +30,13 @@ def base_input():
 
 
 class Reconcile(unittest.TestCase):
+    def test_generic_apple_label_matches_existing_row_instead_of_duplicating(self):
+        i = base_input(); c = i["charges"][0]
+        for m in i["monarch"]:
+            if m["amount"] < 0 and abs(m["amount"]) == c["amount"] and m["date"] == c["date"]: m["merchant"] = "Apple Card, Cash, and Savings"
+        out = R.reconcile(i)
+        self.assertEqual(out["counts"]["charges_added"], 0, out["changes"]); self.assertEqual(out["edits"], [], out["changes"])
+
     def test_quiet_when_nothing_changed(self):
         out = R.reconcile(base_input())
         self.assertEqual(out["edits"], [], out["changes"])
