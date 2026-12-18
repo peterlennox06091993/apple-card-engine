@@ -6,7 +6,7 @@ If today (America/Jamaica) is after `periodEnd`, do nothing and reply "Review pe
 Never commit or push. The data file you create below is private and gitignored; do not print it.
 
 ## Steps
-1. The repo is attached read-only and cloned; work in `apple-card/`. If it cannot be read, send nothing and say so.
+1. The task prompt has already cloned the public repo to `/tmp/ace` and written the private `config/review.json`; work in `/tmp/ace/apple-card`. If that is not in place, send nothing and say so.
 2. `cd apple-card && mkdir -p work && pip install -r requirements.txt`. Read Charges `A1:K200`, Payments `A10:H100`, Summary `B1:F45` (Claude Docs `read`, access as in prompts/DAILY_UPDATE.md); save each unedited result into `work/raw.json` as `charges_read`, `payments_read`, `summary_read`.
    If the sheet cannot be read, email Peter "Apple Card review could not read your review sheet today" and stop.
 3. Monarch (read-only): `owed_now` and `monarch` exactly as DAILY_UPDATE step 2 (save both, plus `now` and `editable_url` from the config, in `work/raw.json`).

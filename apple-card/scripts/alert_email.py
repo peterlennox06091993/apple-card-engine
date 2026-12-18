@@ -167,7 +167,7 @@ def template():
     Same header, sections and look as render(); only the optional blocks are left out so it fits inside a task prompt."""
     spec = {"eyebrow": "Apple Card review · {{TASK}}", "severity": "critical", "headline": "{{HEADLINE}}", "when": "{{WHEN}}",
             "summary": "Nothing was read or changed this run.", "happened": "{{WHAT}}",
-            "steps": ["Open the scheduled task in Claude and choose Run now.", "If it fails again, check that the finance-dashboard repo is attached to the task in its settings."],
+            "steps": ["Open the scheduled task in Claude and choose Run now.", "If it fails again, check that the apple-card-engine repository on GitHub is still public and reachable."],
             "details": "{{ERROR}}"}
     return render(spec)["html"]
 

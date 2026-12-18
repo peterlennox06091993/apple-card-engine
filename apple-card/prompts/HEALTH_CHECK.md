@@ -5,7 +5,7 @@ Work alone, ask nothing. Read-only everywhere: never write to Monarch, and the o
 Email goes only to `emailTo` in `apple-card/config/review.json`.
 
 ## Steps
-1. The repo is attached read-only and cloned; work in `apple-card/`. `pip install -r requirements.txt` if openpyxl is missing.
+1. The task prompt has already cloned the public repo to `/tmp/ace` and written the private `config/review.json`; work in `/tmp/ace/apple-card`. `pip install -r requirements.txt` if openpyxl is missing.
    If the repo cannot be read, send the failure email in step 6 with the finding "Repo: could not attach or read the repo", and stop.
 2. Build today's data file exactly as steps 2 to 5 of `prompts/DAILY_EMAIL.md` (sheet read, Monarch, Apple emails, `prepare.py`). Do not build the report and do not send that email.
    Remember which of the three reads worked. A read that fails after one retry is a finding, not a reason to stop: keep going with the others.
